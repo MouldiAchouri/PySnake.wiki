@@ -2,8 +2,8 @@
 Cette page explique le fonctionnement du serpent dans le jeu.
 
 ## Structure
-Le serpent est représenté par une liste de segments (coordonnées [x, y] ).
-******La tête****** : le premier élément de la liste (segment[0]).
+Le serpent est représenté par une liste de segments (coordonnées [x, y] ).  
+******La tête****** : le premier élément de la liste (segment[0]).  
 ******le corps****** : Les éléments suivants.
 
 ## Mouvement
