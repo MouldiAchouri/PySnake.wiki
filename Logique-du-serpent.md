@@ -4,7 +4,7 @@ Cette page explique le fonctionnement du serpent dans le jeu.
 ## Structure
 Le serpent est représenté par une liste de segments (coordonnées [x, y] ).  
 ******La tête****** : le premier élément de la liste (segment[0]).  
-******le corps****** : Les éléments suivants.
+******le corps****** : Les segments suivants.
 
 ## Mouvement
 Le mouvement est géré par la boucle principal selon un intervalle de temps défini avec (move_delay) qui réduit selon le nombre de pomme mangé
