@@ -1,6 +1,7 @@
 Cette page explique comment le menu fonctionne et interagit avec la logique du serpent.
 
-# Le jeu utilise un système d'état géré par la classe Menu. L'état du jeu va déterminer si le mouvement du serpent doit être exécutée ou suspendue.
+# Les états
+* Le jeu utilise un système d'état géré par la classe Menu. L'état du jeu va déterminer si le mouvement du serpent doit être exécutée ou suspendue.
 * Etat actif (menu.active = True) : Le jeu est en pause. La méthode _update() de la classe Game s'arrête via un return si le menu est actif
 * Etat jeu (menu.active = False) : Le serpent se déplace normalement.
 
