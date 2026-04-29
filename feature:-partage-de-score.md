@@ -90,8 +90,7 @@ MCD
 
 
 MLD
-
-<img width="950" height="682" alt="MLD_PartageDeScore" src="https://github.com/user-attachments/assets/5b600424-85db-48e5-8172-101fbb544750" />
+<img width="752" height="682" alt="MLD_PartageDeScore" src="https://github.com/user-attachments/assets/5b600424-85db-48e5-8172-101fbb544750" />
 
 # Conception de la communication avec API REST
 
@@ -109,7 +108,7 @@ Le format d'échange sera le JSON, car il est déjà utilisé en local, ce qui a
 
 Diagramme de séquence:
 
-<img width="6192" height="6220" alt="DiagrammeSéquençage" src="https://github.com/user-attachments/assets/b38e174c-0db8-4b0c-a628-04fe81fa4730" />
+L'image est ajouté dans le rapport
 
 
 Sources:
