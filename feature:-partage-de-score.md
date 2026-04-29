@@ -111,3 +111,7 @@ https://www.redhat.com/fr/topics/api/what-is-a-rest-api
 
 https://realpython.com/python-requests/
 
+https://mermaid.js.org/
+
+
+
