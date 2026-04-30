@@ -110,6 +110,51 @@ Diagramme de séquence:
 
 L'image est ajouté dans le rapport
 
+# Implémentation partage de score:
+
+## Répertoires ajoutés :
+
+* /Backend : Contient le serveur API et la base de donnée pour le classement global.
+* /utils : Scripts utilitaire (gestionnaire de base de donnée et d'authentification)
+
+## bibliothèques installées pour cette feature : fastapi, uvicorn, requests.
+
+# Description:
+
+## Passage au stockage SQLite
+
+Il était initialement prévu en JSON. Le stockage à migrer car JSON est moins fiable pour la synchronisation des données. Il y a aussi des risque de perte de données et de corruption.
+
+
+## Gestion de la communication client-serveur
+
+La communication est géré par la bibliothèque requests. Il a fallu géré le temps de réponse du serveur pour ne pas bloquer l'interface utilisateur.
+
+Extrait de la fonction utilisée pour pouvoir publier le score sur le serveur.
+
+```python
+def _publish_to_server(self):
+    payload = {"username": self.username, "score_value": self.score, "timer": self.timer}
+    try:
+        response = requests.post("http://127.0.0.1:8000/scores", json=payload, timeout=5)
+        if response.status_code == 200:
+            mark_score_as_synced(self.last_score_id) # Marque le score local comme synchronisé
+            self.score_saved_globally = True
+    except Exception as e:
+        print(f"Erreur de connexion : {e}")
+```
+
+
+
+
+
+# Tests unitaires:
+
+
+# Tests d'intégration:
+
+
+# Erreurs restantes
 
 Sources:
 
