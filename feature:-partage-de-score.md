@@ -80,8 +80,7 @@ Avantages: Gère sans problème les connexion simultanées. Très rapide.
 Inconvénients: Moins performant que PostgreSQL pour la quantité d'utilisateurs. Mais pour ce projet, il est très adapté
 
 # Verdict
-
-Mon choix se porte sur SQLite. Pour un projet de cette envergure, il est très efficace pour gérer, trier les scores facilement. Il facilitera aussi le déploiement et la portabilité du projet
+Mon choix se porte sur 2 solutions. SQLite en local pour sa légèreté et sa portabilité, et PostgreSQL sur le serveur de Render. PostGreSQL est utilisé ici car il est très robuste et possède une sécurité accrue pour gérer les données de plusieurs utilisateur simultanément.
 
 # MCD et MLD
 
@@ -117,7 +116,19 @@ L'image est ajouté dans le rapport
 * /Backend : Contient le serveur API et la base de donnée pour le classement global.
 * /utils : Scripts utilitaire (gestionnaire de base de donnée et d'authentification)
 
-## bibliothèques installées pour cette feature : fastapi, uvicorn, requests.
+## bibliothèques installées pour cette feature : 
+fastapi: C'est le framework de mon serveur. Il permet de définir les "endpoints" comme /scores ou /leaderboard. C'est lui qui reçoit les données du serpent et décide quoi en faire.
+uvicorn: C'est le moteur. Il exécute pour qu'il soit accessible sur internet. Via adresse IP ou URL Render.
+requests: C'est le messager. Il sert à faire communiquer l'API avec le jeu.
+
+
+## Bibliothèque pour le serveur API (requirements-api.txt)
+
+Ces bibliothèques servent uniquement à Render. Il a besoin d'installer ses librairies.
+
+sqlalchemy: C'est l'interprète. Il sert à simplifier l'utilisation du SQL. Il rend plus simple à le maintenir. Sécurité accrue contre les injections SQL et est très flexible. Il permet de passer par exemple de PostgreSQL à MySQL sans avoir à trop changer le code
+psycopg2-binary: C'est le connecteur pour PostgreSQL. Il permet à mon jeu de discuter avec l'API qui l'API peut discuter avec PostGreSQL.
+
 
 # Description:
 
@@ -144,17 +155,71 @@ def _publish_to_server(self):
         print(f"Erreur de connexion : {e}")
 ```
 
+## Tests unitaires:
+
+1. Sécurisation des données avec hashlib
+
+* Objectif : Vérifier que le mot de passe est hashé dans la base de donnée
 
 
 
+2. Marquage de saisie
 
-# Tests unitaires:
+* Objectif: Vérifier que le champ du mot de passe cache les caractères
 
 
-# Tests d'intégration:
 
+## Tests d'intégration:
+
+### Scénario 1: Installation initiale, nouveau joueur, sans publication
+
+* Action: Créer un compte avec "Online:OFF", puis jouer une partie.
+
+* Attendu: Le score est sauvegardé en local. Aucun appel API.
+
+* Observation: La console de debug affiche "Partage de score : OFF".
+
+* Résultat: Réussi
+
+### Scénario 2: Installation existante, activation de la publication
+
+* Action: Cliquer sur le bouton "Mode online" pour passer de OFF à ON
+
+* Attendu: Les scores locaux non synchronisés partent sur Render.
+
+* Observation: avec _sync_pending_scores, il identifie les scores avec status_sync = 0 (score qui attendent la connexion). Puis les envoie via POST /scores. La console affiche "score enregistré dans PostgreSQL après changement avec le bouton. Le champ "status_sync" à 1 en local"
+
+* Résultat: Réussi
+
+### Scénario 3: Installation initiale, joueur existant, récupération
+
+* Action: Supprimer database.db, se connecter avec un compte existant via l'inscription. puis mettre "Mode online".
+
+* Attendu: L'historique de la base de donnée distant est rapatrié en local automatiquement
+
+* Observation: Au login, _fetch_remote_history appelle GET /scores/{username} . Les scores apparaissent dans le TOP 10 LOCAL sans avoir joué.
+
+* Résultat: Echec
 
 # Erreurs restantes
+
+1) Latence: Le premier appel est lent. Car Render doit réveiller l'API.
+
+2) Sécurité: Une énorme faille de sécurité a été créée par erreur. Elle sera corrigée par la suite. Actuellement, un nouvel utilisateur peut se connecter avec le pseudo d'une autre personne en s'inscrivant. Puis, il peut récupérer les scores de l'utilisateur en question.
+
+# Solution:
+
+1) Impossibilité d'éviter la latence en étant gratuit en utilisant Render.
+
+2) Mise en place d'une contrainte d'unicité sur le pseudonyme en base de donnée et migrer la vérification des identifiants côté Backend pour empêcher l'usurpation par une simple inscription
+
+# Prompts utilisés:
+
+1. Prompt à Gémini: "Je développe un jeu Snake en Python et je souhaite ajouter la fonctionnalité suivante: Un classement de score global. C'est à dire un score qui serait accessible avec différentes machines. J'hésite à utilier Flask ou bien FastAPI pour le backend de mon jeu. Pourrais-tu me donner les avantages et inconvénients de chacun ?"
+
+2. Prompt à Claude: "J'ai une erreur dans ma fonction _publish_to_Server. Quand le serveur est éteint, Mon jeu plantait au lieu d'afficher un message d'erreur. Regarde moi cette partie de code. Peux tu me trouver l'erreur ? "
+
+3. Prompt à gémini: "J'ai un soucis dans les champs d'inscriptions/connexions. Il m'est impossible de noter dans les champs d'username et de password. Pourrai tu trouver la cause dans cette fonction ?"
 
 Sources:
 
@@ -165,6 +230,8 @@ https://www.redhat.com/fr/topics/api/what-is-a-rest-api
 https://realpython.com/python-requests/
 
 https://mermaid.js.org/
+
+https://render.com/
 
 
 
