@@ -1,3 +1,38 @@
+# Table des matières
+
+## 1. Objectif de sprint
+
+### 1.1 Analyse du scénario 1 : Installation initiale, nouveau joueur, sans publication de score
+
+### 1.2 Analyse du scénario 2 : Installation existante, joueur existant, activation de la publication de score
+
+### 1.3 Analyse du scénario 3 : Installation initiale, joueur existant, activation de la publication de score
+
+## 2. Conception
+
+### 2.1 Schéma d'infrastructure
+
+### 2.2 Modélisation des données 
+
+#### 2.2.1 MCD
+
+#### 2.2.2 MLD
+
+### 2.3 Diagrammes de séquence
+
+## 3. Implémentation
+
+### 3.1 Choix techniques
+
+### 3.2 Réalisation
+
+## 4. Tests et qualité
+
+### 4.1 Journal de tests des scénarios du CDC
+
+### 4.2 Gestion des erreurs et cas limites
+
+
 # Partage de score
 
 # Analyse des scénarios:
