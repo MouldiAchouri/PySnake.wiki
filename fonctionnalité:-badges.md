@@ -1,35 +1,30 @@
-# Table des matières
+# Badges
 
-## 1. Objectif de sprint
+Afin d'ajouter une envie supplémentaire aux joueurs de rester jouer au jeu et d'être investi, des badges seront ajoutés. Ces badges pourront être aussi comparé entre les joueurs
 
-### 1.1 Analyse du badge : Nombres d'heures jouées
 
-### 1.2 Analyse du second badge
+# Analyse badges 1: Nombre d'heures jouées
 
-## 2. Conception
+Un badge de nombres d'heures jouées permettra de donner envie aux joueurs de venir plus régulièrement au jeu afin de ne pas perdre le cumul et se voir rétrograder. La rétrogradation n'est pas une punition aux joueurs. mais il peut permettre aux autres joueurs de savoir si la personne est encore active.
 
-### 2.1 Schéma d'infrastructure
 
-### 2.2 Modélisation des données 
+# Analyse badges 2: Choix personnel (nombre de pommes mangées)
 
-#### 2.2.1 MCD
+Les utilisateurs adorent voir leur progression. le badge du nombre de pommes mangées sera permanent contrairement au premier badge. Il permettra au joueur de se donner une idée de sa performance globale.
 
-#### 2.2.2 MLD
 
-### 2.3 Diagrammes de séquence
+# Possibilité techniques:
 
-### 2.4 logigramme ? (schéma de règle de rétrogradation)
+1. PaaS Render
 
-### 2.5 Maquette ? (intégration de la colonne badge)
+Render recevra les données obtenus du Snake, puis de l'API. Avec le (timer, score) et avec la date de la partie. Avec les informations reçu
+TO DO
 
-## 3. Implémentation
+2. BaaS Supabase
 
-### 3.1 Choix techniques
 
-### 3.2 Réalisation
+TO DO
 
-## 4. Tests et qualité
+# Solutions implémentées:
 
-### 4.1 Journal de tests des scénarios du CDC
-
-### 4.2 Gestion des erreurs et cas limites
+TO DO
