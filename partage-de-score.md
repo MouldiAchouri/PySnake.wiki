@@ -12,7 +12,7 @@ Un utilisateur peut changer d'avis en s'inscrivant au jeu. Afin de ne perdre auc
 
 
 
-# Analyse scénario 3: Joueur existant, activation de la publication
+# Analyse scénario 3: Installation initiale, Joueur existant, activation de la publication
 
 Un joueur peut finir par changer d'appareils pour continuer à jouer. Ils doivent pouvoir récupérer localement leur score publié sur leur nouvel appareil afin de ne pas perdre ses scores. Un utilisateur peut beaucoup tenir à ses scores. Une perte de ses données peut amener à une frustration du joueur. Il est donc important que les scores des joueurs soient pérennes.
 
