@@ -1,4 +1,4 @@
-Cas 1 - Connexion initiale
+# Cas 1 - Connexion initiale
 
 à la première connexion le jeu détecte que le joueur est nouveau. La fonction has_configured_sync() qui vérifie si la clé online_sync_enabled existe dans le user.json. Si elle n'existe pas, la fonction _after_auth() déclenche l'écran de choix via la fonction _run_sync_screen().
 
@@ -33,7 +33,7 @@ elif event.key == pygame.K_n:
 
 
 
-Cas 2 - Choix "offline"
+# Cas 2 - Choix "offline"
 
 Le joueur appuie sur N. la préférence est sauvegardée localement à False et il ne verra uniquement les scores locaux dans le classement.
 
@@ -50,7 +50,7 @@ def is_sync_enabled(username: str) -> bool:
     return bool(user.get("online_sync_enabled", False)) if user else False
 ```
 
-Cas 3 - Choix "online"
+# Cas 3 - Choix "online"
 
 Le joueur appuie sur O. La préférence est sauvegardée à True. Ses scores sont publiés et il voit le classement global.
 
