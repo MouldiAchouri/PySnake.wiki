@@ -153,4 +153,181 @@ Le serveur pourrait être inaccessible au moment de la publication de score. Dan
 ### Conclusion
 L'envoi de score se fait en arrière plan pour éviter de bloquer le jeu. Les scores sont tout d'abord ajouté en local avec un statut de synchronisation. puis envoyé. Le classement va regrouper les classement locaux et distant.
 
+---
 
+# Story 2 — Installation existante, joueur existant, activation de la publication de score
+
+En tant que joueur,
+je veux pouvoir passer en ligne lorsque je le souhaite,
+afin de pouvoir envoyer mes anciens scores.
+
+## Cas 1 — Activation de l'option de partage
+//given 
+Le joueur s'est connecté au jeu
+
+//when 
+Le joueur décide de passer en mode "Online"
+
+//then 
+Le jeu affichera les scores des autres joueurs ainsi que ses scores locaux
+
+### Questionnement
+
+Où placer l'option d'offline/online lorsque le joueur est déjà connecté ?
+Comment mettre à jour le classement immédiatement après activation ?
+
+### Réflexion
+Pour l'emplacement de l'option de préférence, il m'était assez logique de le placer dans les paramètres dans le coin option du jeu
+C'est pour moi un endroit naturel pour modifier une préférence sans interrompre l'expérience.
+
+Mise à jour du classement
+Dès que le joueur active l'online, le classement doit montrer les scores des autres joueurs immédiatement.
+
+Conclusion
+L'option d'online/offline se trouve dans les options. Son activation au mode online déclenche immédiatement une actualisation automatique du classement global. 
+
+Cas 2 — Historique local synchronisé
+//given 
+Le joueur est passé en mode "Online"
+
+//when 
+Le jeu publie l'historique de score local
+
+//then 
+Les autres joueurs verront les scores de ce joueur
+
+### Questionnement
+
+Comment identifier les scores locaux qui n'ont pas encore été envoyés au serveur ?
+Comment éviter d'envoyer plusieurs fois le même score ?
+
+### Réflexion
+
+### Identification des scores non synchronisés
+
+Chaque score local possède un statut de synchronisation. Lors de l'activation du mode "online", le jeu regarde tous les scores locaux et n'envoie que ceux dont le statut est "non synchronisé". Une fois envoyé avec succès, le statut est mis à jour pour éviter de renvoyer les vmêmes scores et avoir des doublons.
+
+### Envoi en arrière-plan
+Pour ne pas bloquer le joueur, cet envoi se fait en arrière-plan. Le joueur peut continuer à jouer ou naviguer sans bloquage du jeu.
+
+### Conclusion
+
+Lors de l'activation de l'online, tous les scores locaux non synchronisés sont envoyés au serveur en arrière-plan . Chaque score envoyé avec succès est marqué comme synchronisé dans la base de donnée pour éviter les doublons.
+
+---
+
+Story 3 — Installation initiale, joueur existant, activation de la publication de score
+
+En tant que joueur,
+je veux pouvoir me connecter sur un autre ordinateur,
+afin de reprendre mes scores.
+
+### Cas 1 — Récupération d'anciens scores
+
+//given 
+Un ancien joueur se reconnecte sur un autre ordinateur
+
+//when 
+Il accepte l'option de publication
+
+//then 
+Le jeu va récupérer ses anciens scores en local
+
+### Questionnement
+
+Comment le jeu sait-il que le joueur possède déjà des scores sur le serveur ?
+Comment recevoir ces scores sur la nouvelle machine sans perdre de données ?
+Comment sécuriser la récupération pour éviter qu'un joueur récupère les scores d'un autre ?
+
+### Réflexion
+
+### Identification du joueur sur un nouvel appareil
+Sur une machine différente, le jeu ne possède aucune donnée locale sur le joueur. Lors de la connexion, si le compte n'existe pas en local, le jeu doit communiquer avec le serveur pour vérifier l'identité du joueur. C'est uniquement si cette vérification réussit que le joueur est autorisé à récupérer ses données.
+
+### Sécurisation de la récupération
+
+Sans sécurité, n'importe qui pourrait créer un compte avec le pseudo d'un autre joueur et récupérer ses scores. Il faut donc que la vérification des utilisateurs se fasse côté serveur. Le serveur est la seule source de vérité pour l'authentification.
+
+### Réception des scores
+
+Une fois l'identité vérifiée et l'online acceptée, le jeu doit récupérer tous les scores en lien à ce joueur sur le serveur et les sauvegarder localement. Cette récupération doit se faire en arrière-plan pour ne pas bloquer l'accès au jeu.
+
+### Conclusion
+
+La connexion sur un nouvel appareil passe par une vérification côté serveur. Une fois validée, les scores sont rapatriés en arrière-plan et sauvegardés localement.
+
+### Cas 2 — Serveur inaccessible
+//given 
+Un ancien joueur se reconnecte sur un autre ordinateur
+
+//when 
+Il accepte la sync mais le serveur est injoignable
+
+//then 
+Le jeu démarre quand même et affiche uniquement les scores locaux
+
+### Questionnement
+
+Que se passe-t-il si le serveur ne répond pas lors de la tentative de récupération ?
+
+### Réflexion
+
+### Connexion inexistant
+En cas ou le joueur n'a pas de connexion, le joueur ne pourra pas se connecter au jeu. Il lui sera obligatoire de se connecter au moins une fois pour sa première connexion sur une nouvelle machine.
+
+### Cas 3 — Récupération après perte réseau
+
+//given 
+Le serveur était inaccessible lors de la connexion
+
+//when 
+Le réseau est rétabli et le joueur joue une partie
+
+//then 
+Les scores sont synchronisés automatiquement
+
+### Questionnement
+
+Comment le jeu détecte-t-il que le réseau est de nouveau disponible ?
+Comment s'assurer que les scores joués hors ligne sont bien envoyés une fois reconnecté ?
+
+### Réflexion
+
+### Détection du réseau rétabli
+
+Vérifier en permanence l'état du réseau consomme des ressources pour rien. Le moment le plus naturel pour tenter une synchronisation, c'est à la fin d'une partie — le jeu tente d'envoyer le score qui vient d'être joué. Si l'envoi réussit, les scores en attente sont également envoyés en même temps.
+
+### Scores en attente
+
+Tous les scores joués hors ligne sont conservés localement avec un statut "non synchronisé". Dès qu'un envoi réussit, tous les scores en attente sont envoyés automatiquement sans que le joueur ait à faire quoi que ce soit.
+
+### Conclusion
+La synchronisation est tentée à chaque fin de partie. Les scores non synchronisés sont conservés localement et envoyés automatiquement dès que le réseau est rétabli.
+
+
+# Conception
+
+## MCD
+
+<img width="700" height="400" alt="MCD2" src="https://github.com/user-attachments/assets/3a7cda07-a9e8-4460-aa9e-8efed7af276a" />
+
+Le MCD modélise les deux tables principales : le Joueur et le Score. Un joueur peut avoir zéro ou plusieurs scores (0,n), mais chaque score appartient obligatoirement à un seul joueur (1,1). Le champ synchronisation indique si le score a été envoyé au serveur ou non.
+
+
+## MLD
+
+<img width="840" height="546" alt="MLD2" src="https://github.com/user-attachments/assets/8defc3cd-9529-4cc3-91b2-e60457dbcf14" />
+
+Le MLD reprend le MCD. La table "user" stocke les identifiants des joueurs avec leur mot de passe hashé. La table score contient les résultats de chaque partie et est liée à user via la clé étrangère iduser. Le champ sync permet de suivre l'état de synchronisation de chaque score avec le serveur distant.
+
+## Schéma d'infrastructure
+
+<img width="800" height="400" alt="SchémaInfra2" src="https://github.com/user-attachments/assets/5a635baf-d946-471a-925f-114c5ac0e39b" />
+
+Le schéma montre la séparation entre l'environnement local du joueur et le serveur distant hébergé sur Render. Le jeu communique avec FastAPI via trois types de requêtes : l'authentification (POST /login, POST /register), l'envoi de scores (POST /scores) et la récupération du classement (GET /leaderboard). En local, les données sont stockées en persistance dans un fichier user.json.
+
+## Diagramme de séquences
+
+<img width="500" height="500" alt="DiagrammeSéquence" src="https://github.com/user-attachments/assets/dde08c9f-db8a-40b6-9d28-d0954fbab108" />
+
+Le diagramme retranscrit les échanges entre les composants selon les trois scénarios. En hors-ligne, aucun appel réseau n'est effectué. Lors de l'activation de la sync, les scores non synchronisés sont envoyés un par un au serveur. Sur un nouvel appareil, le joueur est d'abord authentifié côté serveur avant que ses scores soient rapatriés en local en arrière-plan.
