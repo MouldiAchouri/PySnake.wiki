@@ -19,6 +19,8 @@ def get_leaderboard(username: str) -> list:
     return merged[:10]
 ```
 
+L'activation et désactivation sont gérées par la même fonction. Un simple inversement de l'état actuel. Pas besoin de deux fonctions séparés.
+
 # Cas 2 — Historique local synchronisé
 Quand le joueur active l'online, tous ses scores non synchronisés sont envoyés au serveur en arrière-plan via sync_existing_scores().
 
@@ -40,3 +42,9 @@ def sync_scores_to_server(username: str) -> bool:
         if r.json().get("status") == "success":
             mark_score_as_synced(entry["id"])
 ```
+
+Pourquoi POST et pas PUT ou PATCH ?
+POST est utilisé pour créer une nouvelle entrée sur le stockage distant. Ici on crée un nouveau score. PUT et PATCH servent à modifier une ressource existante. Chaque score est unique.
+
+
+
