@@ -9,12 +9,7 @@ def has_configured_sync(username: str) -> bool:
     return user is not None and "online_sync_enabled" in user
 ```
 
-```python
-def _after_auth(self, from_login=False):
-    score_manager.refresh_online_cache(self.current_user)
-    if not db.has_configured_sync(self.current_user):
-        self._run_sync_screen()
-```
+Plutôt que d'ajouter un champ dédié dans la DB distante, on vérifie simplement la présence de la clé en local. C'est léger, ne nécessite pas de connexion réseau et évite un appel inutile au serveur juste pour vérifier une préférence.
 
 _run_sync_screen() affiche la popup et attent une touche O (oui) ou N (non) pour enregistrer son choix:
 
@@ -50,6 +45,8 @@ def is_sync_enabled(username: str) -> bool:
     return bool(user.get("online_sync_enabled", False)) if user else False
 ```
 
+La préférence est stockée localement plutôt que sur le serveur. Stocker côté serveur serait contradictoire. Un joueur offline devrait avoir une connexion juste pour récupérer sa préférence. is_sync_enabled() est vérifiée avant chaque opération réseau pour couper tout appel inutile.
+
 # Cas 3 - Choix "online"
 
 Le joueur appuie sur O. La préférence est sauvegardée à True. Ses scores sont publiés et il voit le classement global.
@@ -70,6 +67,6 @@ def get_leaderboard(username: str) -> list:
     return merged[:10]
 ```
 
-
+Le classement fusionne les scores locaux et distants plutôt que de remplacer l'un par l'autre. Cela garantit que les scores joués hors-ligne et pas encore synchronisés apparaissent quand même dans le classement. Le _cache_lock protège l'accès au cache distant qui peut être mis à jour par un thread en arrière-plan en même temps.
 
 
